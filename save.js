@@ -11,7 +11,7 @@ export const saveCard = (req, res) => {
     { const sr = stageRoleRefusal(req, oldCard.stage, req.body.stage); if (sr) return res.status(403).json({ error: sr }); }
     // The role refusal of taking a card back to ST_OPEN answers first: before the refusals for the lines (403) and an old copy (409).
 //==== region r01 ====
-    if (req.body.stage !== undefined && canonStage(req.body.stage) === STAGE.ST_OPEN && String(oldCard.stage) !== STAGE.ST_OPEN) { const dL = actionRoleDenied(req, 'a_reopen'); if (dL) return res.status(403).json({ error: dL }); }
+    if (req.body.stage !== undefined && canonStage(req.body.stage) === STAGE.ST_OPEN && (canonStage(String(oldCard.stage ?? '')) || String(oldCard.stage ?? '')) !== STAGE.ST_OPEN) { const dL = actionRoleDenied(req, 'a_reopen'); if (dL) return res.status(403).json({ error: dL }); }
 //==== end r01 ====
     if (req.body.lines !== undefined) { const lw = linesDenied(req); if (lw) return res.status(403).json({ error: lw }); }
     { const st = staleRefusal(oldCard, sentRev); if (st) return res.status(409).json(st); }
